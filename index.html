@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0d3b66" />
+<title>İmza Doğrulama PWA</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="app-header">
+  <h1>İmza Doğrulama</h1>
+  <div class="step-indicator" id="stepIndicator">1 / 4</div>
+</header>
+
+<main id="app">
+
+  <!-- AŞAMA 1: KURULUM -->
+  <section class="stage" id="stage1">
+    <h2>1. Kontrolör Ayarları</h2>
+    <div class="card">
+      <label>Ardışık İmza Sayısı</label>
+      <div class="segmented" id="signatureCountGroup">
+        <button data-val="3" class="active">3</button>
+        <button data-val="5">5</button>
+        <button data-val="10">10</button>
+      </div>
+    </div>
+    <div class="card">
+      <label>Minimum Örtüşme Eşiği: <span id="thresholdVal">%85</span></label>
+      <input type="range" id="thresholdRange" min="50" max="100" value="85" step="1" />
+    </div>
+    <div class="card info">
+      <p>Bu uygulama tamamen cihazınızda çalışır. Hiçbir veri sunucuya gönderilmez.</p>
+    </div>
+    <button class="primary" id="toStage2">Devam →</button>
+  </section>
+
+  <!-- AŞAMA 2: EVRAK İMZASI -->
+  <section class="stage hidden" id="stage2">
+    <h2>2. Evrak İmzasını Yükle</h2>
+    <div class="card">
+      <div class="circle-preview" id="circlePreview">
+        <canvas id="docCanvas" width="600" height="600"></canvas>
+      </div>
+      <div class="row">
+        <button id="btnCamera">📷 Kamera</button>
+        <button id="btnGallery">🖼 Galeri</button>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" hidden />
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
+    </div>
+
+    <div class="card hidden" id="editTools">
+      <label>Siyah-Beyaz Eşik: <span id="bwVal">128</span></label>
+      <input type="range" id="bwRange" min="0" max="255" value="128" />
+      <label>Silgi Boyutu: <span id="eraserVal">20</span>px</label>
+      <input type="range" id="eraserRange" min="5" max="80" value="20" />
+      <div class="row">
+        <button id="btnUndo">↶ Geri Al</button>
+        <button id="btnReset">⟲ Sıfırla</button>
+      </div>
+      <p class="hint">İmza etrafındaki istenmeyen izleri silmek için görsele dokunup sürükleyin.</p>
+    </div>
+
+    <div class="row">
+      <button id="toStage1">← Geri</button>
+      <button class="primary" id="toStage3" disabled>İmzaya Geç →</button>
+    </div>
+  </section>
+
+  <!-- AŞAMA 3: DOKUNMATİK İMZA -->
+  <section class="stage hidden" id="stage3">
+    <div class="warning-box">
+      Sayın kontrolör, imzalı evrakı imza sahibinin göremeyeceği bir konumda tutunuz.
+    </div>
+    <h2>3. İmza Atın (<span id="sigProgress">1 / 3</span>)</h2>
+    <div class="card">
+      <div class="circle-preview">
+        <canvas id="signCanvas" width="600" height="600"></canvas>
+      </div>
+    </div>
+    <div class="row">
+      <button id="btnClearSig">Temizle</button>
+      <button class="primary" id="btnNextSig">Sonraki İmza</button>
+    </div>
+  </section>
+
+  <!-- AŞAMA 4: SONUÇ -->
+  <section class="stage hidden" id="stage4">
+    <h2>4. Analiz Sonucu</h2>
+    <div id="progressWrap" class="card">
+      <label>Analiz Ediliyor…</label>
+      <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+      <p id="progressText">Hazırlanıyor…</p>
+    </div>
+
+    <div id="resultWrap" class="hidden">
+      <div id="verdict" class="verdict"></div>
+      <div id="resultList" class="result-list"></div>
+      <div class="row">
+        <button id="btnRestart" class="primary">Yeni Doğrulama</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
